@@ -1,75 +1,80 @@
-# Turborepo Docker starter
+# Assignment – TypeScript Monorepo
 
-This is a community-maintained example. If you experience a problem, please submit a pull request with a fix. GitHub Issues will be closed.
+This repository is a TypeScript monorepo managed with Turborepo.
+It contains two backend services:
 
-## Using this example
+### auth-server
 
-Run the following command:
+handles basic authentication and issues JWTs.
 
-```sh
-npx create-turbo@latest -e with-docker
-```
+### task-server
 
-## What's inside?
+handles file uploads, runs whitelisted commands, streams logs via SSE, and manages task termination.
 
-This Turborepo includes the following:
-
-### Apps and Packages
-
-- `web`: a [Next.js](https://nextjs.org/) app
-- `api`: an [Express](https://expressjs.com/) server
-- `@repo/ui`: a React component library
-- `@repo/logger`: Isomorphic logger (a small wrapper around console.log)
-- `@repo/eslint-config`: ESLint presets
-- `@repo/typescript-config`: tsconfig.json's used throughout the monorepo
-- `@repo/jest-presets`: Jest configurations
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Docker
-
-This repo is configured to be built with Docker, and Docker compose. To build all apps in this repo:
+## Project Structure
 
 ```
-# Install dependencies
-yarn install
-
-# Create a network, which allows containers to communicate
-# with each other, by using their container name as a hostname
-docker network create app_network
-
-# Build prod using new BuildKit engine
-COMPOSE_DOCKER_CLI_BUILD=1 DOCKER_BUILDKIT=1 docker-compose -f docker-compose.yml build
-
-# Start prod in detached mode
-docker-compose -f docker-compose.yml up -d
+ASSIGNMENT-MONOREPO/
+├── apps/
+│ ├── auth-server/
+│ └── task-server/
+├── packages/
+│ ├── eslint-config/
+│ ├── jest-presets/
+│ ├── logger/
+│ └── typescript-config/
+├── docker-compose.yml
+├── pnpm-workspace.yaml
+├── turbo.json
+└── README.md
 ```
 
-Open http://localhost:3000.
+## Setup Requirements
 
-To shutdown all running containers:
+Node.js 20+
+
+pnpm 9+
+
+## Install Dependencies
+
+`pnpm install`
+
+## Environment Variables
+
+### apps/auth-server/.env
 
 ```
-# Stop running containers started by docker-compse
- docker-compose -f docker-compose.yml down
+PORT=4000
+JWT_SECRET=supersecret
 ```
 
-### Remote Caching
+### apps/task-server/.env
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+```
+PORT=5000
+JWT_SECRET=supersecret
+STORAGE_DIR=../../storage
+```
 
-This example includes optional remote caching. In the Dockerfiles of the apps, uncomment the build arguments for `TURBO_TEAM` and `TURBO_TOKEN`. Then, pass these build arguments to your Docker build.
+## Development
 
-You can test this behavior using a command like:
+`pnpm dev`
 
-`docker build -f apps/web/Dockerfile . --build-arg TURBO_TEAM=“your-team-name” --build-arg TURBO_TOKEN=“your-token“ --no-cache`
+Runs both services concurrently using Turborepo.
+Each app can also be started individually using --filter.
 
-### Utilities
+## Tech Stack
 
-This Turborepo has some additional tools already setup for you:
+TypeScript
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Jest](https://jestjs.io) test runner for all things JavaScript
-- [Prettier](https://prettier.io) for code formatting
+Express
+
+JWT Authentication
+
+Multer (file uploads)
+
+child_process.spawn
+
+Server-Sent Events (SSE)
+
+Turborepo + pnpm

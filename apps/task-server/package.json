@@ -1,5 +1,5 @@
 {
-  "name": "api",
+  "name": "task-server",
   "version": "0.0.0",
   "private": true,
   "scripts": {
